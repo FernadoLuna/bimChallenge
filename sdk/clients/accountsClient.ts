@@ -12,13 +12,22 @@ export class AccountsClient {
     if (config?.apiClient) this.client = config.apiClient;
   }
 
+  // Explicitly call the route so it's visible here.
   async list(): Promise<Account[]> {
-    return this.client.getAccounts();
+    return this.client.fetchJson<Account[]>('/api/accounts');
   }
 
   async getById(id: number): Promise<Account | undefined> {
-    const accounts = await this.list();
-    return accounts.find((a) => a.id === id);
+    // If backend supports fetching by id, prefer direct endpoint.
+    try {
+      // try direct fetch first
+      const account = await this.client.fetchJson<Account>(`/api/accounts/${id}`);
+      return account;
+    } catch {
+      // fallback to listing and finding
+      const accounts = await this.list();
+      return accounts.find((a) => a.id === id);
+    }
   }
 }
 
