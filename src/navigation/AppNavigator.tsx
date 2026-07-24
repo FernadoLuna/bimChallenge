@@ -15,7 +15,7 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 export default function AppNavigator() {
   return (
     <NavigationContainer>
-      <Stack.Navigator screenOptions={{ headerLargeTitle: true }}>
+      <Stack.Navigator screenOptions={{ headerLargeTitle: false }}>
         <Stack.Screen name="Accounts" component={AccountsScreen} options={{ title: 'Cuentas' }} />
         <Stack.Screen
           name="AccountDetail"
