@@ -37,9 +37,9 @@ export class ApiClient {
 
   async fetchJson<T>(path: string): Promise<T> {
     if (this.useMock) {
-      // Simulate network latency for mocks
+   
       await new Promise<void>((resolve) => setTimeout(() => resolve(), 700));
-      // only support /api/accounts mock for now
+
       if (path.endsWith('/api/accounts')) {
         return mockAccounts as unknown as T;
       }
@@ -66,11 +66,9 @@ export class ApiClient {
     }
   }
 
-  // Convenience method for accounts
   getAccounts(): Promise<Account[]> {
     return this.fetchJson<Account[]>('/api/accounts');
   }
 }
 
-// Default singleton client, can be reconfigured from elsewhere
 export const defaultApiClient = new ApiClient();
