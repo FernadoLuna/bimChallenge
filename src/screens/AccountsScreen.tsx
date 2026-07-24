@@ -29,54 +29,131 @@ export default function AccountsScreen() {
     [onPressAccount],
   );
 
+  const totalBalance = useMemo(
+    () =>
+      accounts.reduce((sum, account) => sum + account.balance, 0),
+    [accounts],
+  );
+
+  const listHeaderComponent = useMemo(
+    () => (
+      <View style={styles.headerSection}>
+        <View style={styles.headerTop}>
+          <View>
+            <Text style={styles.subtitle}>Balance total</Text>
+            <Text style={styles.totalBalance}>${totalBalance.toFixed(2)}</Text>
+          </View>
+          <Text style={styles.headerEmoji}>🏧</Text>
+        </View>
+        <View style={styles.accountsCountContainer}>
+          <Text style={styles.accountsCount}>{accounts.length} cuenta{accounts.length !== 1 ? 's' : ''}</Text>
+        </View>
+      </View>
+    ),
+    [accounts, totalBalance],
+  );
+
   const listEmptyComponent = useMemo(
-    () => <Text style={styles.empty}>No hay cuentas disponibles.</Text>,
+    () => (
+      <View style={styles.emptyContainer}>
+        <Text style={styles.emptyEmoji}>📭</Text>
+        <Text style={styles.emptyTitle}>Sin cuentas</Text>
+        <Text style={styles.emptyMessage}>No hay cuentas disponibles en este momento</Text>
+      </View>
+    ),
     [],
   );
 
   return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Cuentas</Text>
-
-        {loading && !refreshing ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#2563eb" />
-            <Text style={styles.message}>Cargando cuentas...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.errorContainer}>
-            <Text style={styles.errorTitle}>No se pudieron cargar las cuentas.</Text>
-            <Text style={styles.errorMessage}>{error}</Text>
+    <>
+      {loading && !refreshing ? (
+        <View style={styles.loaderContainer}>
+          <ActivityIndicator size="large" color="#059669" />
+          <Text style={styles.message}>Cargando tus cuentas...</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorEmoji}>⚠️</Text>
+          <Text style={styles.errorTitle}>Oops, algo salió mal</Text>
+          <Text style={styles.errorMessage}>{error}</Text>
+          <View style={styles.retryButtonContainer}>
             <Text style={styles.retryText} onPress={retry}>
-              Tocar para reintentar
+              Reintentar
             </Text>
           </View>
-        ) : (
-          <FlatList
-            data={accounts}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={renderItem}
-            contentContainerStyle={styles.listContent}
-            refreshing={refreshing}
-            onRefresh={refresh}
-            ListEmptyComponent={listEmptyComponent}
-          />
-        )}
-      </View>
+        </View>
+      ) : (
+        <FlatList
+          data={accounts}
+          keyExtractor={(item) => item.id.toString()}
+          renderItem={renderItem}
+          contentContainerStyle={styles.listContent}
+          refreshing={refreshing}
+          onRefresh={refresh}
+          ListHeaderComponent={listHeaderComponent}
+          ListEmptyComponent={listEmptyComponent}
+          scrollEnabled={accounts.length > 0}
+        />
+      )}
+      </>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    backgroundColor: '#f9fafb',
   },
-  title: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#111827',
+  headerSection: {
+    backgroundColor: '#ffffff',
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 20,
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  headerTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
     marginBottom: 16,
+  },
+  subtitle: {
+    fontSize: 13,
+    color: '#9ca3af',
+    fontWeight: '600',
+    letterSpacing: 0.5,
+    marginBottom: 6,
+  },
+  totalBalance: {
+    fontSize: 32,
+    fontWeight: '800',
+    color: '#059669',
+    letterSpacing: -1,
+  },
+  headerEmoji: {
+    fontSize: 40,
+  },
+  accountsCountContainer: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    backgroundColor: '#f0fdf4',
+    borderRadius: 8,
+  },
+  accountsCount: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#059669',
+    letterSpacing: 0.3,
+  },
+  listContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
   },
   loaderContainer: {
     flex: 1,
@@ -84,9 +161,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   message: {
-    marginTop: 12,
-    color: '#4b5563',
+    marginTop: 16,
+    color: '#6b7280',
     fontSize: 16,
+    fontWeight: '500',
   },
   errorContainer: {
     flex: 1,
@@ -94,31 +172,53 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 24,
   },
+  errorEmoji: {
+    fontSize: 48,
+    marginBottom: 16,
+  },
   errorTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: '700',
-    color: '#b91c1c',
+    color: '#111827',
     marginBottom: 8,
     textAlign: 'center',
   },
   errorMessage: {
-    fontSize: 16,
-    color: '#4b5563',
-    marginBottom: 16,
+    fontSize: 15,
+    color: '#6b7280',
+    marginBottom: 24,
     textAlign: 'center',
+  },
+  retryButtonContainer: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: '#059669',
+    borderRadius: 12,
   },
   retryText: {
-    color: '#2563eb',
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  listContent: {
-    paddingBottom: 24,
-  },
-  empty: {
-    color: '#6b7280',
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
     textAlign: 'center',
-    marginTop: 32,
-    fontSize: 16,
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingBottom: 60,
+  },
+  emptyEmoji: {
+    fontSize: 52,
+    marginBottom: 12,
+  },
+  emptyTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#111827',
+    marginBottom: 6,
+  },
+  emptyMessage: {
+    fontSize: 14,
+    color: '#9ca3af',
   },
 });
